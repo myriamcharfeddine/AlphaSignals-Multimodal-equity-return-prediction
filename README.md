@@ -4,11 +4,7 @@ Machine learning project for predicting equity return signals from structured fi
 
 ## Context
 
-I completed this project as part of a Machine Learning in Finance course project at EPFL. It was developed collaboratively with my project teammates; the repository contains the implementation notebooks, preprocessing scripts, and final report (`ML_project.pdf`) produced for the project.
-
-If you are preparing this repository for public submission, update this line with the exact teammate names:
-
-`Team: Myriam Charfeddine, <teammate 1>, <teammate 2>, ...`
+This project was developed collaboratively by Shuwei Guo, Yaotong Niu, Myriam Charfeddine, Yinuo Chen, and Shen Chen. The repository contains the implementation notebooks, preprocessing scripts, and final report (`ML_project.pdf`) produced for the project.
 
 ## Project Overview
 
@@ -21,6 +17,41 @@ The goal is to study whether combining firm fundamentals, historical returns, an
 
 The extension notebooks explore additional financial factors, genetic-programming factors, dense neural networks, and a CNN-LSTM representation.
 
+## Pipeline
+
+```text
+CRSP monthly returns       Compustat fundamentals       Earnings-call transcripts
+        |                           |                              |
+        v                           v                              v
+Return targets              Firm characteristics          Full-text transcript parts
+        |                           |                              |
+        +-------------+-------------+                              |
+                      |                                            v
+                      |                              Sentence-transformer embeddings
+                      |                                            |
+                      +--------------------+-----------------------+
+                                           v
+                              Bias-aware date alignment
+                                           |
+                                           v
+                         Multi-input DNN and factor extensions
+                                           |
+                                           v
+                             Equity return signal prediction
+```
+
+## Results Summary
+
+The saved notebook runs show that the factor-based extension improved over the initial multi-modal baseline on the reported test split:
+
+| Experiment | Notebook | Test accuracy | Test loss | Notes |
+| --- | --- | ---: | ---: | --- |
+| Main multi-input DNN | `notebooks/modeling/Experiment.ipynb` | 50.18% | 0.7251 | Uses Compustat features, return features, and 768-dimensional earnings-call embeddings. |
+| Extension DNN | `notebooks/extensions/DNN.ipynb` | 55.98% | 0.6876 | Uses engineered financial, return, market, and categorical features. |
+| Extra-factor DNN | `notebooks/extensions/extra_DNN.ipynb` | 54.01% | 0.6876 | Adds generated machine-learning factors to the extension feature set. |
+
+The merged dataset construction notebook reports about 2.0 million merged firm-month rows before filtering to rows with available earnings-call embeddings. The CNN-LSTM extension builds 1,115,706 valid sequences over 15,045 stocks with a 12-month sequence length.
+
 ## Repository Structure
 
 ```text
@@ -29,26 +60,30 @@ The extension notebooks explore additional financial factors, genetic-programmin
 ├── ML_project.pdf
 ├── handle_compustat.py
 ├── handle_target.py
-├── Final_Dataset.ipynb
-├── Experiment.ipynb
-├── CNN_ML_Project_Framework.ipynb
-├── compustat_data.ipynb
-├── compustat_data_updated.ipynb
-├── handle_target_data.ipynb
 ├── data/
 │   └── filtered_compustat_char.csv
+├── notebooks/
+│   ├── preprocessing/
+│   │   ├── compustat_data.ipynb
+│   │   ├── compustat_data_updated.ipynb
+│   │   ├── handle_target_data.ipynb
+│   │   └── Final_Dataset.ipynb
+│   ├── modeling/
+│   │   ├── Experiment.ipynb
+│   │   └── CNN_ML_Project_Framework.ipynb
+│   └── extensions/
+│       ├── factor_process.ipynb
+│       ├── combine_Dataset.ipynb
+│       ├── final_data.ipynb
+│       ├── DNN.ipynb
+│       ├── gplearn_ml_factor.ipynb
+│       ├── extra_DNN.ipynb
+│       └── CNN_LSTM.ipynb
 ├── textual_embedding/
 │   ├── preprocessing_earning_calls.py
 │   ├── data_utilities.py
 │   └── Textual_Embedding_generation.ipynb
-└── Extension/
-    ├── factor_process.ipynb
-    ├── combine_Dataset.ipynb
-    ├── final_data.ipynb
-    ├── DNN.ipynb
-    ├── gplearn_ml_factor.ipynb
-    ├── extra_DNN.ipynb
-    └── CNN_LSTM.ipynb
+└── requirements.txt
 ```
 
 ## Data
@@ -79,7 +114,7 @@ Then run the pipeline in this order:
    python handle_compustat.py
    ```
 
-   Alternatively, use `compustat_data.ipynb` for forward filling or `compustat_data_updated.ipynb` for interpolation-based filling.
+   Alternatively, use `notebooks/preprocessing/compustat_data.ipynb` for forward filling or `notebooks/preprocessing/compustat_data_updated.ipynb` for interpolation-based filling.
 
 2. Earnings-call preprocessing
 
@@ -95,19 +130,19 @@ Then run the pipeline in this order:
    python handle_target.py
    ```
 
-   The notebook equivalent is `handle_target_data.ipynb`.
+   The notebook equivalent is `notebooks/preprocessing/handle_target_data.ipynb`.
 
 4. Dataset merge
 
-   Run `Final_Dataset.ipynb` to merge earnings calls, Compustat data, and return targets by date while avoiding lookahead bias.
+   Run `notebooks/preprocessing/Final_Dataset.ipynb` to merge earnings calls, Compustat data, and return targets by date while avoiding lookahead bias.
 
 5. Main experiments
 
-   Run `Experiment.ipynb` for the main neural-network experiments.
+   Run `notebooks/modeling/Experiment.ipynb` for the main neural-network experiments.
 
 6. Extensions
 
-   In `Extension/`, run `factor_process.ipynb` and `combine_Dataset.ipynb`, then `final_data.ipynb`. Use `DNN.ipynb` for the original extension model, `gplearn_ml_factor.ipynb` for genetic-programming and machine-learning factors, `extra_DNN.ipynb` for the augmented feature model, and `CNN_LSTM.ipynb` for the CNN-LSTM experiment.
+   In `notebooks/extensions/`, run `factor_process.ipynb` and `combine_Dataset.ipynb`, then `final_data.ipynb`. Use `DNN.ipynb` for the original extension model, `gplearn_ml_factor.ipynb` for genetic-programming and machine-learning factors, `extra_DNN.ipynb` for the augmented feature model, and `CNN_LSTM.ipynb` for the CNN-LSTM experiment.
 
 ## Notes on Reproducibility
 
