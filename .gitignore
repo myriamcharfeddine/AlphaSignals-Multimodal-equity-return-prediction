@@ -18,6 +18,7 @@ Predictors/
 *.parquet
 earning_calls_full_part_*.parquet
 data/target_data.csv
+data/*.csv
 data/final*.csv
 data/*merged*.csv
 

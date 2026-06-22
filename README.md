@@ -61,7 +61,7 @@ The merged dataset construction notebook reports about 2.0 million merged firm-m
 ├── handle_compustat.py
 ├── handle_target.py
 ├── data/
-│   └── filtered_compustat_char.csv
+│   └── README.md
 ├── notebooks/
 │   ├── preprocessing/
 │   │   ├── compustat_data.ipynb
